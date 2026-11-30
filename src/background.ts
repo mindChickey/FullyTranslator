@@ -1,5 +1,6 @@
 import { reverseOpen } from "./config"
 import { defaultRuleMap } from "./defaultRuleMap"
+import { gemmaTranslate } from "./gemmaTranslate"
 import { sendTurnMessage } from "./sendMessage"
 import { ConfigT, TranslateResultT } from "./types"
 import { getHost } from "./utils"
@@ -19,9 +20,9 @@ async function googleTranslate(tl: string, text: string): Promise<TranslateResul
     const t = await res.json()
     let srcLang = t.src
     let targetLines =  t.sentences.map((s: { trans: string }) => s.trans).filter((s: string) => s)
-    return { succ: true, srcLang, srcText: text, targetLines}
+    return { succ: true, srcLang, srcText: text, targetLines, isCache: false }
   } catch(err: any){
-    return { succ: false, srcLang: "", srcText: text, targetLines: [err.toString()]}
+    return { succ: false, srcLang: "", srcText: text, targetLines: [err.toString()], isCache: false }
   }
 }
 

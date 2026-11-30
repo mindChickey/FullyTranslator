@@ -1,4 +1,3 @@
-import { chromeTranslate } from "./chromeTranslate"
 import { TranslateResultT } from "./types"
 
 export function translate(srcLang: string, targetLang: string, text: string): Promise<TranslateResultT> {

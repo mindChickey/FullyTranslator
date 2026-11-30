@@ -44,10 +44,10 @@ async function translateText(srcLang: string, targetLang: string, text: string) 
 export async function chromeTranslate(srcLang: string, targetLang: string, text: string): Promise<TranslateResultT> {
   try {
     let r = await translateText(srcLang, targetLang, text)
-    return { succ: true, srcLang, srcText: text, targetLines: r }
+    return { succ: true, srcLang, srcText: text, targetLines: r, isCache: false }
   } catch(err: any){
     let msg = `FullyTranslator: srcLang: ${srcLang}, targetLang: ${targetLang}, text: ${text}`
     console.log(msg, err)
-    return { succ: false, srcLang, srcText: text, targetLines: [err.toString()]}
+    return { succ: false, srcLang, srcText: text, targetLines: [err.toString()], isCache: false }
   }
 }
