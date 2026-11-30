@@ -64,8 +64,8 @@ chrome.commands.onCommand.addListener(async (command, tab) => {
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.kind === 'translate') {
     async function f() {
-      let { targetLang, text } = request
-      const res = await googleTranslate(targetLang, text)
+      let { srcLang, targetLang, text } = request
+      const res = await gemmaTranslate(srcLang, targetLang, text)
       sendResponse(res)
     }
     f()
