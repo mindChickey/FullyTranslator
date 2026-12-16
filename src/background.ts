@@ -1,6 +1,7 @@
 import { defaultConfig, reverseOpen } from "./config"
 import { gemmaTranslate } from "./gemmaTranslate"
 import { sendTurnMessage } from "./sendMessage"
+import { clearTranslator, getTranslator } from "./translator"
 import { TranslateResultT } from "./types"
 import { getHost } from "./utils"
 
@@ -54,11 +55,18 @@ chrome.commands.onCommand.addListener(async (command, tab) => {
 })
 
 
+chrome.windows.onRemoved.addListener((windowId) => {
+  clearTranslator(windowId)
+})
+
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.kind === 'translate') {
     async function f() {
       let { srcLang, targetLang, text } = request
-      const res = await gemmaTranslate(srcLang, targetLang, text)
+      let translator = await getTranslator(sender.tab?.windowId)
+      const res = translator === 'llm'
+        ? await gemmaTranslate(srcLang, targetLang, text)
+        : await googleTranslate(targetLang, text)
       sendResponse(res)
     }
     f()
