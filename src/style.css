@@ -38,16 +38,19 @@ translate-fail{
   display: inline-flex;
   align-items: center;
   font-family: -apple-system, BlinkMacSystemFont, "SegoeUI", Roboto, Helvetica, Arial, sans-serif;
-  background-color: #fee2e2;
-  color: #dc2626;
-  font-size: 12px;
-  font-weight: 500;
-  padding: 3px 10px;
-  margin: 4px 0;
-  border-radius: 9999px;
+  color: #999;
+  font-size: 11px;
+  padding: 2px 0;
+  margin: 2px 0;
   cursor: pointer;
-  transition: all 0.2s ease;
+  opacity: 0.6;
   user-select: none;
+}
+
+translate-fail:hover {
+  opacity: 1;
+  color: #555;
+  text-decoration: underline;
 }
 
 .cache {

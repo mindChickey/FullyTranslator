@@ -46,7 +46,7 @@ function makeSuccElement(translateResult: TranslateResultT): Element {
 
 function makeErrorElement(element: Element, translateResult: TranslateResultT) {
   let element1 = document.createElement("translate-fail")
-  element1.textContent = "Translate Failed ↻"
+  element1.textContent = "Retranslate ↻"
   element1.onclick = async () => {
     let { srcText, srcLang } = translateResult
     let targetLang = await getTargetLangage()
