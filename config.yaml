@@ -75,3 +75,4 @@ ruleMap:
         - "#article-body h4"
         - "#article-body li"
         - "#article-body blockquote"
+        - .crayons-link

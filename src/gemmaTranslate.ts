@@ -61,7 +61,15 @@ async function translateText(srcLang: string, targetLang: string, text: string) 
   return splitSentences(content)
 }
 
-export async function gemmaTranslate(srcLang: string, targetLang: string, text: string): Promise<TranslateResultT> {
+let queue: Promise<void> = Promise.resolve()
+
+export function gemmaTranslate(srcLang: string, targetLang: string, text: string): Promise<TranslateResultT> {
+  let job = queue.then(() => gemmaTranslateOne(srcLang, targetLang, text))
+  queue = job.then(() => {}, () => {})
+  return job
+}
+
+async function gemmaTranslateOne(srcLang: string, targetLang: string, text: string): Promise<TranslateResultT> {
   try {
     console.log("start translateText")
     let r = await translateText(srcLang, targetLang, text)
