@@ -56,3 +56,23 @@ translate-fail:hover {
 .cache {
   background-color: #9dd6e4
 }
+
+translate-loading {
+  all: initial;
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-left: 6px;
+  vertical-align: middle;
+  border: 2px solid rgba(0, 0, 0, 0.15);
+  border-top-color: #4a8f5b;
+  border-radius: 50%;
+  box-sizing: border-box;
+  animation: translate-loading-spin 0.8s linear infinite;
+}
+
+@keyframes translate-loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

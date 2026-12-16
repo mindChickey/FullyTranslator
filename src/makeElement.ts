@@ -89,6 +89,12 @@ export function makeElement(element: Element, translateResult: TranslateResultT)
   }
 }
 
+export function makeLoadingElement(){
+  let element1 = document.createElement("translate-loading")
+  element1.setAttribute("aria-label", "Translating")
+  return element1
+}
+
 export function initStyleElement(){
   let style = document.createElement("style")
   style.textContent = styleContent
