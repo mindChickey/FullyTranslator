@@ -5,14 +5,24 @@
   "description": "Quickly translate fully page",
   "background": {
     "service_worker": "public/background.js",
-    "scripts": ["public/background.js"]
+    "scripts": [
+      "public/background.js"
+    ]
   },
-  "permissions": ["contextMenus", "storage", "tabs"],
+  "permissions": [
+    "contextMenus",
+    "storage",
+    "tabs"
+  ],
   "options_page": "options.html",
   "content_scripts": [
     {
-      "matches": ["<all_urls>"],
-      "js": ["public/contentScript.js"],
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "public/contentScript.js"
+      ],
       "run_at": "document_start"
     }
   ],
@@ -38,5 +48,6 @@
     "gecko": {
       "id": "veequest@163.com"
     }
-  }
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzqNw2SnJAtiw0Tzbz2vyTLaGooPMDwNF/ChNHvqYrZ2DtBzq1dDSWx7TlyXu2yyh6kBqiRhNHLLXKWtwgc+Xqq+dgToNhKY/s1GRDB3L/uDqtNe1vgKDlsRtMEWqsfjDqoxDqZ0LsjvSSltbCzov+UH1VpytdQzCviutuHeAiiu/tZc0Ek+ZAP0tczpX7aLijG5Hie4LbKedyaJM2qQL8VLkzjQM1gTP6txl6VbdqSNjbDOvrQKrvJszVHDA7cnsK0ofHGF9LznuaHgThAncTV2ImHfdXYGY9xxYb5R8tErCZ5VdAiOM9GgTyy/No0GWIVtxVe2xuw6/QCVpxI+l/QIDAQAB"
 }
