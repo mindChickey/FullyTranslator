@@ -64,3 +64,14 @@ ruleMap:
       selectors:
         - p
         - a[slot="title"]
+  dev.to:
+    - pattern: "*"
+      selectors:
+        - .crayons-story__title
+        - .crayons-article__header h1
+        - "#article-body p"
+        - "#article-body h2"
+        - "#article-body h3"
+        - "#article-body h4"
+        - "#article-body li"
+        - "#article-body blockquote"

@@ -1,6 +1,6 @@
 import { TranslateResultT } from "./types"
 
-const CHAT_URL = "http://192.168.1.148:11434/api/chat"
+const CHAT_URL = "http://mac.local:11434/api/chat"
 const MODEL = "translategemma:4b"
 
 function languageName(code: string){
