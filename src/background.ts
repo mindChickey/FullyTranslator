@@ -1,8 +1,7 @@
-import { reverseOpen } from "./config"
-import { defaultRuleMap } from "./defaultRuleMap"
+import { defaultConfig, reverseOpen } from "./config"
 import { gemmaTranslate } from "./gemmaTranslate"
 import { sendTurnMessage } from "./sendMessage"
-import { ConfigT, TranslateResultT } from "./types"
+import { TranslateResultT } from "./types"
 import { getHost } from "./utils"
 
 async function googleTranslate(tl: string, text: string): Promise<TranslateResultT> {
@@ -24,12 +23,6 @@ async function googleTranslate(tl: string, text: string): Promise<TranslateResul
   } catch(err: any){
     return { succ: false, srcLang: "", srcText: text, targetLines: [err.toString()], isCache: false }
   }
-}
-
-let defaultConfig: ConfigT = {
-  language: 'zh-CN',
-  ruleMap: defaultRuleMap,
-  openMap: {}
 }
 
 chrome.runtime.onInstalled.addListener((details) => {

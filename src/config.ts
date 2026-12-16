@@ -1,6 +1,28 @@
 
+import { parse } from "yaml"
 import { z } from "zod"
-import { OpenMapSchema, RuleMapSchema } from "./types"
+import { defaultRuleMap } from "./defaultRuleMap"
+import { ConfigSchema, ConfigT, OpenMapSchema, RuleMapSchema } from "./types"
+
+export const defaultConfig: ConfigT = {
+  language: 'zh-CN',
+  ruleMap: defaultRuleMap,
+  openMap: {}
+}
+
+export function parseConfig(text: string): ConfigT {
+  let data: unknown
+  try {
+    data = parse(text)
+  } catch (err) {
+    throw new Error(`Invalid YAML syntax: ${(err as Error).message}`)
+  }
+  try {
+    return z.parse(ConfigSchema, data)
+  } catch (err) {
+    throw new Error(`Invalid configuration fields: ${(err as Error).message}`)
+  }
+}
 
 export async function getTargetLangage(){
   let { language } = await chrome.storage.local.get('language')

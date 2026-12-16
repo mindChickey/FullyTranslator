@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "xxhashjs": "^0.2.2",
+    "yaml": "^2.9.1",
     "zod": "^4.4.3"
   },
   "devDependencies": {

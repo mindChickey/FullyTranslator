@@ -9,8 +9,9 @@
   翻译 API 有 google translate， chrome translate, 本地大模型（目前）
   当页面新增元素，也会新增翻译
   状态只保存在本地
+  在 options 页用 YAML 编辑，支持导入/导出 config.yaml；保存后需手动刷新页面生效
 
-# 状态
+# 配置
   language: 目标语言
   openMap: 自动启动翻译的域名表
   ruleMap: 对于每个网站的规则表，默认在 defaultRuleMap.ts, 如果没有，则使用 commonSelectors

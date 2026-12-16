@@ -40,6 +40,8 @@
       cursor: pointer;
     }
     button:hover { background-color: #0077ed; }
+    .toolbar { display: flex; gap: 12px; }
+    .toolbar button { margin-top: 16px; }
     .msg { margin-top: 12px; font-size: 14px; }
     .error { color: #ff3b30; }
     .success { color: #05290e; }
@@ -47,8 +49,21 @@
 </head>
 <body>
   <div class="container">
-    <textarea id="editor" spellcheck="false"></textarea>
-    <button id="save">Save Changes</button>
+    <textarea id="editor" spellcheck="false" placeholder='language: zh-CN
+ruleMap:
+  example.com:
+    - pattern: "/post/*"
+      selectors: ["article p", "article h1"]
+    - pattern: "*"
+      selectors: ["p"]
+openMap:
+  example.com: true'></textarea>
+    <div class="toolbar">
+      <button id="save">Save Changes</button>
+      <button id="import">Import YAML</button>
+      <button id="export">Export YAML</button>
+      <input id="file" type="file" accept=".yaml,.yml" hidden>
+    </div>
     <div id="status" class="msg"></div>
   </div>
   <script src="public/options.js" type="module"></script>
