@@ -12,7 +12,8 @@
   "permissions": [
     "contextMenus",
     "storage",
-    "tabs"
+    "tabs",
+    "offscreen"
   ],
   "options_page": "options.html",
   "content_scripts": [

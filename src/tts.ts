@@ -1,6 +1,9 @@
+import { splitText, ttsUrl } from "./ttsAudio"
+
 type Current = {
   utterance?: SpeechSynthesisUtterance
   audio?: HTMLAudioElement
+  requestId?: string
   onEnd: () => void
 }
 
@@ -12,31 +15,41 @@ function clearTimer() {
   timer = undefined
 }
 
-function splitText(text: string) {
-  let s = text.trim()
-  let chunks: string[] = []
-  while (s.length > 180) {
-    let cut = 180
-    for (let i = 180; i > 90; i--) {
-      if (/[\s。！？；，、.!?,;]/.test(s[i - 1])) {
-        cut = i
-        break
-      }
-    }
-    chunks.push(s.slice(0, cut))
-    s = s.slice(cut).trim()
-  }
-  if (s) chunks.push(s)
-  return chunks
+function isExtensionRuntime() {
+  return typeof chrome !== "undefined" && !!chrome.runtime?.id
 }
 
-function ttsUrl(text: string, lang: string) {
-  let query = new URLSearchParams({ ie: "UTF-8", client: "gtx", tl: lang || "en", q: text })
-  return "https://translate.googleapis.com/translate_tts?" + query.toString()
+function sendRuntime(message: any): boolean {
+  if (!isExtensionRuntime()) return false
+  try {
+    chrome.runtime.sendMessage(message, () => void chrome.runtime.lastError)
+    return true
+  } catch {
+    return false
+  }
+}
+
+if (typeof chrome !== "undefined" && chrome.runtime?.onMessage) {
+  chrome.runtime.onMessage.addListener((message) => {
+    if (message?.kind !== "ttsEnded") return
+    let item = current
+    if (!item || item.requestId !== message.requestId) return
+    current = null
+    item.onEnd()
+  })
 }
 
 // Roxy 等 Chromium 衍生浏览器里 speechSynthesis 可能被指纹功能接管或没有可用语音
 function speakWithAudio(text: string, lang: string, onEnd: () => void) {
+  if (isExtensionRuntime()) {
+    let requestId = Date.now().toString(36) + Math.random().toString(36).slice(2)
+    current = { requestId, onEnd }
+    if (!sendRuntime({ kind: "ttsSpeak", requestId, text, lang })) {
+      current = null
+      onEnd()
+    }
+    return
+  }
   let chunks = splitText(text)
   if (chunks.length === 0) {
     onEnd()
@@ -65,6 +78,7 @@ function speakWithWebSpeech(text: string, lang: string, onEnd: () => void): bool
   if (typeof SpeechSynthesisUtterance === "undefined") return false
   if (typeof speechSynthesis === "undefined" || typeof speechSynthesis.speak !== "function") return false
   let item: Current | undefined
+  let started = false
   try {
     let utterance = new SpeechSynthesisUtterance(text)
     if (lang) utterance.lang = lang
@@ -75,7 +89,6 @@ function speakWithWebSpeech(text: string, lang: string, onEnd: () => void): bool
       current = null
       onEnd()
     }
-    let started = false
     utterance.onstart = () => {
       started = true
       clearTimer()
@@ -99,11 +112,6 @@ function speakWithWebSpeech(text: string, lang: string, onEnd: () => void): bool
   if (current !== item) return true
   timer = setTimeout(() => {
     if (current !== item || started) return
-    let speaking = false
-    try {
-      speaking = !!speechSynthesis.speaking
-    } catch {}
-    if (speaking) return
     clearTimer()
     current = null
     try {
@@ -123,6 +131,10 @@ export function speak(text: string, lang: string, onEnd: () => void) {
 }
 
 export function pauseSpeaking() {
+  if (current?.requestId) {
+    sendRuntime({ kind: "ttsPause" })
+    return
+  }
   if (current?.audio) {
     current.audio.pause()
     return
@@ -133,6 +145,10 @@ export function pauseSpeaking() {
 }
 
 export function resumeSpeaking() {
+  if (current?.requestId) {
+    sendRuntime({ kind: "ttsResume" })
+    return
+  }
   if (current?.audio) {
     current.audio.play().catch(() => {})
     return
@@ -146,7 +162,9 @@ export function stopSpeaking() {
   let prev = current
   current = null
   clearTimer()
-  if (prev?.audio) {
+  if (prev?.requestId) {
+    sendRuntime({ kind: "ttsStop" })
+  } else if (prev?.audio) {
     prev.audio.onended = null
     prev.audio.onerror = null
     prev.audio.pause()

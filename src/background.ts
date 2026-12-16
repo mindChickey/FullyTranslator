@@ -59,6 +59,40 @@ chrome.windows.onRemoved.addListener((windowId) => {
   clearTranslator(windowId)
 })
 
+async function ensureOffscreen() {
+  if (!chrome.offscreen) return
+  if (await chrome.offscreen.hasDocument()) return
+  try {
+    await chrome.offscreen.createDocument({
+      url: "offscreen.html",
+      reasons: [chrome.offscreen.Reason.AUDIO_PLAYBACK],
+      justification: "Read translated text aloud",
+    })
+  } catch (err) {
+    if (!(await chrome.offscreen.hasDocument())) throw err
+  }
+}
+
+async function forwardTtsSpeak(request: any, sender: chrome.runtime.MessageSender) {
+  let tabId = sender.tab?.id
+  if (tabId === undefined) return
+  try {
+    await ensureOffscreen()
+    chrome.runtime.sendMessage(
+      { kind: "ttsAudioSpeak", tabId, requestId: request.requestId, text: request.text, lang: request.lang },
+      () => void chrome.runtime.lastError
+    )
+  } catch {
+    chrome.tabs.sendMessage(tabId, { kind: "ttsEnded", requestId: request.requestId }).catch(() => {})
+  }
+}
+
+function forwardTtsControl(request: any, sender: chrome.runtime.MessageSender) {
+  let tabId = sender.tab?.id
+  if (tabId === undefined) return
+  chrome.runtime.sendMessage({ kind: "ttsAudioControl", action: request.kind, tabId }, () => void chrome.runtime.lastError)
+}
+
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.kind === 'translate') {
     async function f() {
@@ -70,6 +104,17 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
       sendResponse(res)
     }
     f()
+    return true
   }
-  return true
+  if (request.kind === 'ttsSpeak') {
+    forwardTtsSpeak(request, sender)
+  } else if (request.kind === 'ttsPause' || request.kind === 'ttsResume' || request.kind === 'ttsStop') {
+    forwardTtsControl(request, sender)
+  } else if (request.kind === 'ttsAudioEnded') {
+    let { tabId, requestId } = request
+    if (tabId !== undefined) {
+      chrome.tabs.sendMessage(tabId, { kind: "ttsEnded", requestId }).catch(() => {})
+    }
+  }
+  return false
 })
