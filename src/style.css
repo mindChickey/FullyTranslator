@@ -7,10 +7,30 @@ translate-text{
   background-color: #f0f7ec;
   font-size: 14px;
   line-height: 1.5;
-  padding: 4px 8px;
+  padding: 4px 56px 4px 8px;
   margin-top: 4px;
   border-radius: 4px;
   text-align: left;
+  position: relative;
+}
+
+.speak-btn {
+  all: initial;
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background-color: rgba(0, 0, 0, 0.08);
+  color: #333;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 11px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.speak-btn:hover {
+  background-color: rgba(0, 0, 0, 0.16);
 }
 
 translate-fail{

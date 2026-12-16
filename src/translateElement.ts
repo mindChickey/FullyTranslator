@@ -1,6 +1,7 @@
 import { cacheTranslate } from "./cacheTranslate"
 import { getTargetLangage } from "./config"
 import { elementMap, makeElement } from "./makeElement"
+import { stopSpeaking } from "./tts"
 import { detectLanguage, shouldTranslate } from "./utils"
 
 async function translateAndPush(element: Element, srcLang: any, targetLang: string, srcText: string) {
@@ -36,6 +37,7 @@ export async function translateElement(element: Element): Promise<void> {
 }
 
 export function clearAll(){
+  stopSpeaking()
   for (const el of elementMap.values()) {
     el.remove()
   }

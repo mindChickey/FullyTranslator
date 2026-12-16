@@ -8,6 +8,7 @@
   调用翻译API，可能有跨域问题，所以在 background 脚本中进行
   翻译 API 有 google translate， chrome translate, 本地大模型（目前）
   当页面新增元素，也会新增翻译
+  朗读使用浏览器 Web Speech API，朗读译文块对应的原文，在 content script 中直接调用，不需要 API Key 和 background 请求
   状态只保存在本地
   在 options 页用 YAML 编辑，支持导入/导出 config.yaml；保存后需手动刷新页面生效
 

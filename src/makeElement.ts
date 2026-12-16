@@ -4,14 +4,42 @@ import styleContent from "./style.css" with { type: "text" }
 import { TranslateResultT } from "./types"
 import { getTargetLangage } from "./config"
 import { cacheTranslate } from "./cacheTranslate"
+import { pauseSpeaking, resumeSpeaking, speak } from "./tts"
 
 export let elementMap = new Map<Element, Element>()
+
+function makeSpeakButton(translateResult: TranslateResultT): HTMLButtonElement {
+  let { srcText, srcLang } = translateResult
+  let button = document.createElement("button")
+  button.className = "speak-btn"
+  let state: "idle" | "speaking" | "paused" = "idle"
+  const setState = (next: typeof state) => {
+    state = next
+    button.textContent = next === "idle" ? "Read" : next === "speaking" ? "Pause" : "Continue"
+  }
+  setState("idle")
+  button.onclick = (e) => {
+    e.stopPropagation()
+    if (state === "idle") {
+      setState("speaking")
+      speak(srcText, srcLang, () => setState("idle"))
+    } else if (state === "speaking") {
+      pauseSpeaking()
+      setState("paused")
+    } else {
+      resumeSpeaking()
+      setState("speaking")
+    }
+  }
+  return button
+}
 
 function makeSuccElement(translateResult: TranslateResultT): Element {
   let { targetLines, isCache } = translateResult
   let element1 = document.createElement("translate-text")
   
   element1.textContent = targetLines.join("\n")
+  element1.appendChild(makeSpeakButton(translateResult))
   if(isCache) element1.classList.add("cache")
   return element1
 }
