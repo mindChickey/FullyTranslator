@@ -11,6 +11,7 @@ export let elementMap = new Map<Element, Element>()
 function makeSpeakButton(translateResult: TranslateResultT): HTMLButtonElement {
   let { srcText, srcLang } = translateResult
   let button = document.createElement("button")
+  button.type = "button"
   button.className = "speak-btn"
   let state: "idle" | "speaking" | "paused" = "idle"
   const setState = (next: typeof state) => {
@@ -18,8 +19,7 @@ function makeSpeakButton(translateResult: TranslateResultT): HTMLButtonElement {
     button.textContent = next === "idle" ? "Read" : next === "speaking" ? "Pause" : "Continue"
   }
   setState("idle")
-  button.onclick = (e) => {
-    e.stopPropagation()
+  button.onclick = () => {
     if (state === "idle") {
       setState("speaking")
       speak(srcText, srcLang, () => setState("idle"))
@@ -32,6 +32,24 @@ function makeSpeakButton(translateResult: TranslateResultT): HTMLButtonElement {
     }
   }
   return button
+}
+
+// shortcut: 宿主在 window 捕获阶段且早于 content script 注册的监听无法拦截
+export function initWidgetIsolation() {
+  let events = ["click", "pointerdown", "mousedown", "touchstart", "pointerup", "mouseup", "touchend", "dblclick"]
+  for (let type of events) {
+    window.addEventListener(type, (e) => {
+      let target = e.target
+      if (!(target instanceof Element) || !target.closest("translate-text, translate-fail")) return
+      e.stopImmediatePropagation()
+      if (type !== "click") return
+      e.preventDefault()
+      let actionEl = target.closest(".speak-btn, translate-fail")
+      if (actionEl instanceof HTMLElement && typeof actionEl.onclick === "function") {
+        actionEl.onclick.call(actionEl, e as MouseEvent)
+      }
+    }, true)
+  }
 }
 
 function makeSuccElement(translateResult: TranslateResultT): Element {

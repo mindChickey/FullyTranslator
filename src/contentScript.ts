@@ -1,10 +1,12 @@
 import { getRuleMap, getOpen } from "./config"
 import { commonSelectors } from "./defaultRuleMap"
-import { initStyleElement } from "./makeElement"
+import { initStyleElement, initWidgetIsolation } from "./makeElement"
 import { matchURL } from "./matchURL"
 import { newMultiObserve, startMultiObserve } from "./observe"
 import { clearAll, translateElement } from "./translateElement"
 import { getHost } from "./utils"
+
+initWidgetIsolation()
 
 let observer: MutationObserver | null = null
 
