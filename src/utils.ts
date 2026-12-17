@@ -34,3 +34,43 @@ export function getHost(url: string | undefined){
     return ""
   }
 }
+
+const sentenceEnd = new Set(["。", "！", "？", "!", "?", "…"])
+const closing = new Set(["”", "’", "\"", "'", "）", ")", "]", "】", "》", "」", "』", "〕", "〉", "］", "｝", "}"])
+
+function periodEnds(text: string, i: number) {
+  let j = i + 1
+  while (j < text.length && closing.has(text[j])) j++
+  return j === text.length || /\s/.test(text[j])
+}
+
+export function splitSentences(text: string): string[] {
+  let sentences: string[] = []
+  let start = 0
+  const push = (end: number) => {
+    let sentence = text.slice(start, end).trim()
+    if (sentence) sentences.push(sentence)
+  }
+  let i = 0
+  while (i < text.length) {
+    let ch = text[i]
+    if (ch === "\n" || ch === "\r") {
+      push(i)
+      i++
+      start = i
+      continue
+    }
+    if (!sentenceEnd.has(ch) && !(ch === "." && periodEnds(text, i))) {
+      i++
+      continue
+    }
+    let j = i + 1
+    while (j < text.length && (sentenceEnd.has(text[j]) || text[j] === ".")) j++
+    while (j < text.length && closing.has(text[j])) j++
+    push(j)
+    i = j
+    start = j
+  }
+  push(text.length)
+  return sentences
+}

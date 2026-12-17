@@ -5,6 +5,7 @@ type Current = {
   audio?: HTMLAudioElement
   requestId?: string
   onEnd: () => void
+  onFinish?: () => void
 }
 
 let current: Current | null = null
@@ -36,14 +37,15 @@ if (typeof chrome !== "undefined" && chrome.runtime?.onMessage) {
     if (!item || item.requestId !== message.requestId) return
     current = null
     item.onEnd()
+    item.onFinish?.()
   })
 }
 
 // Roxy 等 Chromium 衍生浏览器里 speechSynthesis 可能被指纹功能接管或没有可用语音
-function speakWithAudio(text: string, lang: string, onEnd: () => void) {
+function speakWithAudio(text: string, lang: string, onEnd: () => void, onFinish?: () => void) {
   if (isExtensionRuntime()) {
     let requestId = Date.now().toString(36) + Math.random().toString(36).slice(2)
-    current = { requestId, onEnd }
+    current = { requestId, onEnd, onFinish }
     if (!sendRuntime({ kind: "ttsSpeak", requestId, text, lang })) {
       current = null
       onEnd()
@@ -55,7 +57,7 @@ function speakWithAudio(text: string, lang: string, onEnd: () => void) {
     onEnd()
     return
   }
-  let item: Current = { onEnd }
+  let item: Current = { onEnd, onFinish }
   current = item
   let index = 0
   let next = () => {
@@ -63,6 +65,7 @@ function speakWithAudio(text: string, lang: string, onEnd: () => void) {
     if (index >= chunks.length) {
       current = null
       onEnd()
+      onFinish?.()
       return
     }
     let audio = new Audio(ttsUrl(chunks[index++], lang))
@@ -74,7 +77,7 @@ function speakWithAudio(text: string, lang: string, onEnd: () => void) {
   next()
 }
 
-function speakWithWebSpeech(text: string, lang: string, onEnd: () => void): boolean {
+function speakWithWebSpeech(text: string, lang: string, onEnd: () => void, onFinish?: () => void): boolean {
   if (typeof SpeechSynthesisUtterance === "undefined") return false
   if (typeof speechSynthesis === "undefined" || typeof speechSynthesis.speak !== "function") return false
   let item: Current | undefined
@@ -82,12 +85,13 @@ function speakWithWebSpeech(text: string, lang: string, onEnd: () => void): bool
   try {
     let utterance = new SpeechSynthesisUtterance(text)
     if (lang) utterance.lang = lang
-    item = { utterance, onEnd }
+    item = { utterance, onEnd, onFinish }
     let done = () => {
       if (current !== item) return
       clearTimer()
       current = null
       onEnd()
+      onFinish?.()
     }
     utterance.onstart = () => {
       started = true
@@ -101,7 +105,7 @@ function speakWithWebSpeech(text: string, lang: string, onEnd: () => void): bool
       try {
         speechSynthesis.cancel?.()
       } catch {}
-      speakWithAudio(text, lang, onEnd)
+      speakWithAudio(text, lang, onEnd, onFinish)
     }
     current = item
     speechSynthesis.speak(utterance)
@@ -117,17 +121,17 @@ function speakWithWebSpeech(text: string, lang: string, onEnd: () => void): bool
     try {
       speechSynthesis.cancel?.()
     } catch {}
-    speakWithAudio(text, lang, onEnd)
+    speakWithAudio(text, lang, onEnd, onFinish)
   }, 1000)
   return true
 }
 
-export function speak(text: string, lang: string, onEnd: () => void) {
+export function speak(text: string, lang: string, onEnd: () => void, onFinish?: () => void) {
   if (current) stopSpeaking()
   // detectLanguage returns "zh" without region; match the common voice code
   if (lang === "zh") lang = "zh-CN"
-  if (speakWithWebSpeech(text, lang, onEnd)) return
-  speakWithAudio(text, lang, onEnd)
+  if (speakWithWebSpeech(text, lang, onEnd, onFinish)) return
+  speakWithAudio(text, lang, onEnd, onFinish)
 }
 
 export function pauseSpeaking() {

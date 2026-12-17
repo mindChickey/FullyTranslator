@@ -5,11 +5,14 @@ import { TranslateResultT } from "./types"
 import { getTargetLangage } from "./config"
 import { cacheTranslate } from "./cacheTranslate"
 import { pauseSpeaking, resumeSpeaking, speak } from "./tts"
+import { splitSentences } from "./utils"
 
 export let elementMap = new Map<Element, Element>()
 
 function makeSpeakButton(translateResult: TranslateResultT): HTMLButtonElement {
   let { srcText, srcLang } = translateResult
+  let sentences = splitSentences(srcText)
+  let index = 0
   let button = document.createElement("button")
   button.type = "button"
   button.className = "speak-btn"
@@ -21,8 +24,14 @@ function makeSpeakButton(translateResult: TranslateResultT): HTMLButtonElement {
   setState("idle")
   button.onclick = () => {
     if (state === "idle") {
+      if (sentences.length === 0) return
       setState("speaking")
-      speak(srcText, srcLang, () => setState("idle"))
+      speak(
+        sentences[index],
+        srcLang,
+        () => setState("idle"),
+        () => { index = (index + 1) % sentences.length }
+      )
     } else if (state === "speaking") {
       pauseSpeaking()
       setState("paused")
